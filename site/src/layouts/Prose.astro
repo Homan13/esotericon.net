@@ -1,0 +1,54 @@
+---
+/**
+ * Layout for text pages written in Markdown (src/pages/*.md). Set it in the page's
+ * frontmatter with `layout: ../layouts/Prose.astro`, plus a `title` and `description`.
+ */
+import Base from './Base.astro';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    description: string;
+    /** Shown under the heading, e.g. "Last updated December 2026". */
+    updated?: string;
+  };
+}
+
+const { title, description, updated } = Astro.props.frontmatter;
+---
+
+<Base title={title} description={description}>
+  <article class="prose measure">
+    <h1>{title}</h1>
+    {updated && <p class="updated">{updated}</p>}
+    <slot />
+  </article>
+</Base>
+
+<style>
+  .prose :global(h2) {
+    margin-block-start: var(--space-l);
+  }
+
+  .prose :global(ul) {
+    margin-block: 0 var(--space-m);
+    padding-inline-start: 1.25em;
+  }
+
+  .prose :global(li) {
+    margin-block-end: var(--space-s);
+  }
+
+  .prose :global(li::marker) {
+    color: var(--gilt);
+  }
+
+  .prose :global(strong) {
+    font-weight: 600;
+  }
+
+  .updated {
+    margin-block-start: calc(var(--space-m) * -0.5);
+    font-style: italic;
+  }
+</style>
