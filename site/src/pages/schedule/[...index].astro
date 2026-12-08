@@ -1,0 +1,179 @@
+---
+/** /schedule/ — the programme plus travel and hotels; built only in conference mode. */
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate, formatTime, getCurrentConference, isoDate } from '../../lib/conference';
+
+export const getStaticPaths = (async () =>
+  (await getCurrentConference())
+    ? [{ params: { index: undefined } }]
+    : []) satisfies GetStaticPaths;
+
+const { conference, schedule } = (await getCurrentConference())!;
+const { year, venue, travel, addOns } = conference.data;
+---
+
+<Base
+  title="Schedule and travel"
+  description={`The programme for Esotericon ${year}, with travel and hotel details.`}
+>
+  <div class="measure">
+    <h1>Schedule and travel</h1>
+
+    {schedule.length === 0 && (
+      <p class="lead">The programme for Esotericon {year} will be published here.</p>
+    )}
+
+    {schedule.map((day) => (
+      <section class="day" aria-labelledby={`day-${isoDate(day.date)}`}>
+        <h2 id={`day-${isoDate(day.date)}`}>
+          <time datetime={isoDate(day.date)}>{formatDate(day.date)}</time>
+        </h2>
+        <ol class="slots">
+          {day.slots.map((slot) => (
+            <li class:list={['slot', slot.kind]}>
+              <span class="time">
+                <time datetime={slot.start}>{formatTime(slot.start)}</time>
+              </span>
+              <span class="details">
+                <span class="title">{slot.title}</span>
+                {slot.speaker && (
+                  <a class="speaker" href={`/speakers/#${slot.speaker.slug}`}>
+                    {slot.speaker.data.name}
+                  </a>
+                )}
+                {slot.room && <span class="room">{slot.room}</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    {addOns.length > 0 && (
+      <section aria-labelledby="around-heading">
+        <h2 id="around-heading">Around the conference</h2>
+        {addOns.map((event) => (
+          <div class="add-on">
+            <h3>{event.title}</h3>
+            <p>
+              <time datetime={isoDate(event.date)}>{formatDate(event.date)}</time>
+              {event.time && <>, {formatTime(event.time)}</>}
+              {event.place && <>. {event.place}</>}
+            </p>
+            {event.description && <p>{event.description}</p>}
+          </div>
+        ))}
+      </section>
+    )}
+
+    <section aria-labelledby="venue-heading">
+      <h2 id="venue-heading">Getting there</h2>
+      <p>
+        <strong>{venue.name}</strong>
+        <br />
+        {venue.address}
+        {venue.mapUrl && (
+          <>
+            <br />
+            <a href={venue.mapUrl}>Open in a map</a>
+          </>
+        )}
+      </p>
+
+      {travel.airports.length > 0 && (
+        <>
+          <h3>Airports</h3>
+          <ul>
+            {travel.airports.map((airport) => (
+              <li>
+                {airport.name} ({airport.code}){airport.note && <>. {airport.note}</>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {travel.hotels.length > 0 && (
+        <>
+          <h3>Hotels</h3>
+          <ul>
+            {travel.hotels.map((hotel) => (
+              <li>
+                {hotel.url ? <a href={hotel.url}>{hotel.name}</a> : hotel.name}
+                {hotel.rate && <>, {hotel.rate}</>}
+                {hotel.bookingCode && (
+                  <>
+                    . Booking code <strong>{hotel.bookingCode}</strong>
+                  </>
+                )}
+                {hotel.note && <>. {hotel.note}</>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {travel.notes && <p>{travel.notes}</p>}
+    </section>
+  </div>
+</Base>
+
+<style>
+  .lead {
+    font-size: var(--step-1);
+  }
+
+  .day,
+  section {
+    margin-block-end: var(--space-l);
+  }
+
+  .slots {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Time on the left, like a printed programme; stacks on narrow screens. */
+  .slot {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--space-m);
+    padding-block: var(--space-s);
+    border-block-end: var(--hairline) solid color-mix(in srgb, var(--gilt) 30%, transparent);
+  }
+
+  .time {
+    font-variant-numeric: tabular-nums;
+    color: var(--gilt);
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slot.session .title {
+    font-weight: 600;
+  }
+
+  .slot:is(.break, .meal) .title {
+    font-style: italic;
+  }
+
+  .room {
+    font-size: var(--step-minus-1);
+  }
+
+  .add-on h3 {
+    margin-block-end: var(--space-s);
+  }
+
+  @media (width < 26rem) {
+    .slot {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

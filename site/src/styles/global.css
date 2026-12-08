@@ -93,6 +93,10 @@ p {
   hyphens: auto;
 }
 
+li::marker {
+  color: var(--gilt);
+}
+
 a {
   color: var(--gilt);
   text-decoration-line: underline;

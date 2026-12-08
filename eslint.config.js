@@ -9,6 +9,7 @@ export default tseslint.config(
     ignores: [
       '**/node_modules/',
       '**/dist/',
+      '**/dist-fixture/',
       '**/.astro/',
       '**/cdk.out/',
       '**/coverage/',

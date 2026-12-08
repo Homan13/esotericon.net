@@ -46,19 +46,22 @@ This rebuilds `www.esotericon.net`. The new site is a static Astro site served f
 
 ## 3. Content model (Astro content collections)
 
-- **`conferences`**: one entry per year, with these fields:
-  - `year`, `theme`, `tagline`
-  - `dates` (start and end)
-  - `venue` (name, address, map link)
-  - `logo` (the yearly logo image)
-  - `tickets`: `{ open: boolean, paypalUrl?: string, price?: string, notes? }`
-  - `waiver` (Markdown body or reference)
-  - `travel` (airports, hotels with group-rate codes and links, notes)
-  - `addOns` (for example Friday-night events)
-- **`speakers`**: one entry per speaker per year.
-  - Fields: `conference` (a reference), `name`, `photo`, `talkTitle`, `talkAbstract`, `bio`, `links`, `order`.
-- **`schedule`**: slots for a conference.
-  - Fields: `conference`, `day`, `start`, `end?`, `title`, `speaker?` (a reference), `room?`, `kind` (session, break, meal, ceremony or social).
+Each year is one folder, `site/src/content/conferences/<year>/`. The schemas live in `site/src/content/schemas.ts`, and the build fails on a missing or wrong field.
+
+```text
+conferences/2028/
+├── conference.md      year, theme, tagline, dates, venue, logo (+ logoAlt), travel, addOns
+│                      (+ tickets in #11); the body is the year's introduction
+├── waiver.md          title, updated; the body is the waiver text
+├── schedule.yaml      days → slots: start, end?, title, speaker? (file name), room?, kind
+└── speakers/*.md      name, photo?, talkTitle, talkAbstract?, links, order; the body is the bio
+```
+
+- **Belonging to a year:** speakers and schedule slots belong to a year by their folder, not by a `conference` field.
+- **Speaker references:** a slot's `speaker` is the speaker's file name, and the build fails if that file doesn't exist.
+- **Logo:** without a yearly `logo`, the home page shows the squared circle.
+- **Test data:** the sample conference used by the tests lives in `site/tests/fixtures/` and is built only into `site/dist-fixture` (`ESOTERICON_FIXTURE=1`), never into the deployed `dist`.
+
 - **Site config** (`site/src/config.ts` or a data file):
   - `currentConference: year | null`. `null` means holding mode.
   - `social` links

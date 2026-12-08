@@ -7,6 +7,11 @@ export interface SocialLink {
 
 export const site = {
   name: 'Esotericon',
+  /**
+   * The conference the site is announcing, or null for the holding page (ADR 0007).
+   * Set it to a year once src/content/conferences/<year>/ exists, e.g. `2028 as number | null`.
+   */
+  currentConference: null as number | null,
   description:
     'Esotericon is a conference on esoteric, contemplative and philosophical traditions.',
   /** Buttondown newsletter username, for the sign-up form (ADR 0004). */

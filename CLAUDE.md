@@ -59,6 +59,7 @@ npm test                   # every workspace's tests (site needs a fresh build f
 npm run dev -w @esotericon/site            # local preview at http://localhost:4321
 npm run synth -w @esotericon/infra         # cdk synth
 npm run brand -w @esotericon/site          # re-render favicons + share image into site/public (commit the output)
+npm run build:fixture -w @esotericon/site  # build the sample conference into site/dist-fixture (npm test does this)
 ```
 
 **Single tests:**
@@ -67,6 +68,7 @@ npm run brand -w @esotericon/site          # re-render favicons + share image in
 - Update the CDK snapshot after an intended infrastructure change: `npm test -w @esotericon/infra -- -u`.
 - Site (Playwright): from `site/`, run `npx playwright test -g "/about/"`. First run `npx playwright install chromium` once. The site tests run against `site/dist`, so build before testing.
 - Link check only: `npm run check:links -w @esotericon/site`.
+- Conference mode is tested against a sample conference (year 2099) in `site/tests/fixtures/content/`. It's built to `site/dist-fixture` and served on port 4322; the real build is served on 4321. Shared checks (axe, layout, metadata) run on every page of both. Preview it with `ESOTERICON_FIXTURE=1 npx astro preview` from `site/`.
 - CloudFront Function (`infra/edge/viewer-request.cjs`): CloudFront runs a restricted JavaScript (no `for...of`, for example), which Node unit tests can't catch. Before merging any change to it, run `AWS_PROFILE=esotericon npm run test:edge -w @esotericon/infra`, which runs it in the real runtime. A function that won't run makes CloudFront return 503 on every request.
 
 **How the site checks work:**

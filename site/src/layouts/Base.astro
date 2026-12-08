@@ -6,6 +6,7 @@ import '../styles/global.css';
 import { site, socialLinks } from '../config';
 import { pageExists } from '../lib/pages';
 import Mark from '../components/Mark.astro';
+import { getCurrentConference } from '../lib/conference';
 import { FIGURE_DESCRIPTION } from '../lib/geometry';
 
 interface Props {
@@ -18,10 +19,14 @@ interface Props {
 const { title, description = site.description, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const conference = await getCurrentConference();
 const nav = [
-  { label: 'About', href: '/about/' },
-  { label: 'Contact', href: '/contact/' },
-].filter((item) => pageExists(item.href));
+  { label: 'About', href: '/about/', show: pageExists('/about/') },
+  { label: 'Speakers', href: '/speakers/', show: Boolean(conference?.speakers.length) },
+  { label: 'Schedule', href: '/schedule/', show: Boolean(conference) },
+  { label: 'Contact', href: '/contact/', show: pageExists('/contact/') },
+].filter((item) => item.show);
+const showWaiver = Boolean(conference?.waiver);
 const current = Astro.url.pathname;
 const year = new Date().getFullYear();
 const shareImage = new URL('/og.png', Astro.site);
@@ -95,6 +100,11 @@ const shareImage = new URL('/og.png', Astro.site);
             </a>
           </li>
         ))}
+        {showWaiver && (
+          <li>
+            <a href="/waiver/">Event waiver</a>
+          </li>
+        )}
         {pageExists('/privacy/') && (
           <li>
             <a href="/privacy/">Privacy</a>

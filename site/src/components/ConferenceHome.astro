@@ -1,0 +1,137 @@
+---
+/**
+ * The home page in conference mode (ADR 0007): the year's logo, theme, dates and venue,
+ * its introduction, and the speakers. The ticket link arrives with #11.
+ */
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { formatDateRange, isoDate, type CurrentConference } from '../lib/conference';
+import SignupForm from './SignupForm.astro';
+import SquaredCircle from './SquaredCircle.astro';
+
+interface Props {
+  current: CurrentConference;
+}
+
+const { conference, speakers, schedule } = Astro.props.current;
+const { year, theme, tagline, dates, venue, logo, logoAlt } = conference.data;
+const { Content: Introduction } = await render(conference);
+---
+
+<div class="conference">
+  <header class="masthead">
+    {logo ? (
+      <Image
+        class="logo"
+        src={logo}
+        alt={logoAlt ?? `Esotericon ${year} logo`}
+        widths={[320, 480, 640]}
+        sizes="(min-width: 30rem) 30rem, 100vw"
+      />
+    ) : (
+      <SquaredCircle class="logo" />
+    )}
+    <h1>
+      <span class="edition">Esotericon {year}</span>
+      <span class="theme">{theme}</span>
+    </h1>
+    {tagline && <p class="tagline">{tagline}</p>}
+    <p class="when-where">
+      <time datetime={isoDate(dates.start)}>{formatDateRange(dates.start, dates.end)}</time>
+      <br />
+      {venue.name}, {venue.address}
+    </p>
+  </header>
+
+  <div class="introduction measure">
+    <Introduction />
+  </div>
+
+  {speakers.length > 0 && (
+    <section class="speakers measure" aria-labelledby="speakers-heading">
+      <h2 id="speakers-heading">Speakers</h2>
+      <ul>
+        {speakers.map((speaker) => (
+          <li>
+            <a href={`/speakers/#${speaker.slug}`}>{speaker.data.name}</a>
+            <cite>{speaker.data.talkTitle}</cite>
+          </li>
+        ))}
+      </ul>
+      {schedule.length > 0 && (
+        <p>
+          <a href="/schedule/">See the schedule and travel details</a>
+        </p>
+      )}
+    </section>
+  )}
+
+  <SignupForm heading="Get updates by email" />
+</div>
+
+<style>
+  .conference {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-l);
+  }
+
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .masthead :global(.logo) {
+    inline-size: min(100%, 30rem);
+    block-size: auto;
+    margin-block-end: var(--space-l);
+  }
+
+  h1 {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .edition {
+    font-size: var(--step-2);
+    letter-spacing: 0.12em;
+    color: var(--gilt);
+  }
+
+  .theme {
+    font-size: var(--step-4);
+  }
+
+  .tagline {
+    font-size: var(--step-1);
+    max-inline-size: 34rem;
+    hyphens: manual;
+  }
+
+  .when-where {
+    margin: 0;
+    font-size: var(--step-1);
+    font-style: italic;
+  }
+
+  .speakers ul {
+    display: grid;
+    gap: var(--space-m);
+    margin: 0 0 var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  .speakers li {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .speakers cite {
+    font-style: italic;
+  }
+</style>
