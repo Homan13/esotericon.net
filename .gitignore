@@ -8,3 +8,4 @@ playwright-report/
 .env
 .env.*
 .claude/settings.local.json
+cdk-outputs.json

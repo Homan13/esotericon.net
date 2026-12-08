@@ -40,7 +40,7 @@ The repo is an npm-workspaces monorepo with one lockfile and three workspaces:
 
 **Constraints that shape the code:**
 
-- **Public repo.** Nothing secret goes in code. The Turnstile secret lives in SSM, AWS access is through OIDC, and personal email addresses are passed in as CDK context or parameters.
+- **Public repo.** Nothing secret goes in code. The Turnstile secret lives in SSM, AWS access is through OIDC, and personal email addresses live in SSM Parameter Store (for example `/esotericon/alert-email`) and are read at deploy time, so they never appear in the repo or in the public Actions logs.
 - **Dark-only design.** Use the colour tokens and the Marcellus/Alegreya type set in SPEC.md §4. Fonts are self-hosted. Use the frontend-design skill for UI work.
 - **JavaScript.** Pages must work without it, apart from Turnstile on Contact. No analytics scripts.
 - **Quality bar.** WCAG 2.2 AA, responsive down to 360px, Lighthouse ≥ 95.

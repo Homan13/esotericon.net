@@ -1,17 +1,17 @@
 name: CI
 
+# Pushes to main run this through deploy.yml, which deploys only if it passes.
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_call:
 
 permissions:
   contents: read
 
+# Superseded pull request runs are cancelled; runs on main never are.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
