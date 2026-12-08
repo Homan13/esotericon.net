@@ -1,0 +1,11 @@
+{
+  // Prose is wrapped by meaning, not width, and tables carry long cells.
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD033": false,
+    "MD041": false,
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["**/node_modules/**", "**/dist/**", "**/cdk.out/**", "**/.astro/**"],
+}

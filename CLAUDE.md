@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-This repo is the planned rebuild of www.esotericon.net, the site for an annual conference on esoteric topics. The current site runs on Wix. The new one will be a static Astro site served from S3 through CloudFront.
+This repo is the planned rebuild of `www.esotericon.net`, the site for an annual conference on esoteric topics. The current site runs on Wix. The new one will be a static Astro site served from S3 through CloudFront.
 
-**No code exists yet.** The repo contains only the agreed plan:
+The work is tracked as GitHub issues #1–#13. Each workspace is a basic skeleton until its issue fills it in. The agreed plan:
 
 - `SPEC.md` is the source of truth for scope, pages, content model, design tokens, infrastructure, CI and cutover. It also has the open-items list.
 - `docs/adr/` holds the decisions that were real trade-offs. Read the relevant ADR before changing anything it covers. If you reverse a decision, add a new ADR rather than silently diverging. ADRs use the short format: a title plus 1–3 sentences, with optional sections only when they add value.
@@ -30,6 +30,7 @@ The repo is an npm-workspaces monorepo with one lockfile and three workspaces:
   - budget and alarm notifications
 
   Redirects belong in the CloudFront Function. Route 53 can't send redirects, and S3 website hosting is deliberately not used (ADR 0005).
+
 - **`functions/contact/`** is the contact-form Lambda.
   - Requests come in as `POST /api/contact`, routed by CloudFront to a Function URL. The Lambda rejects any request missing CloudFront's secret origin header.
   - It checks a honeypot, then verifies the Turnstile token server-side.
@@ -46,16 +47,39 @@ The repo is an npm-workspaces monorepo with one lockfile and three workspaces:
 
 ## Commands
 
-None exist yet. Once the workspaces are scaffolded, record the real build, lint, test and single-test commands here. The planned CI (`.github/workflows/ci.yml`) runs:
+Node 24 (`.nvmrc`). Run these from the repo root. Workspace names are `@esotericon/site`, `@esotericon/infra` and `@esotericon/contact`.
 
-- ESLint, Prettier, Stylelint and markdownlint
-- `astro check` and `astro build`
-- link check and axe accessibility checks
-- CDK synth and snapshot tests
-- Lambda unit tests
-- the SonarQube Cloud quality gate
+```sh
+npm ci                     # install (one lockfile for all workspaces)
+npm run lint               # ESLint + Stylelint + markdownlint + Prettier check
+npm run format             # Prettier --write
+npm run typecheck          # astro check + tsc in infra and functions/contact
+npm run build              # build the site into site/dist
+npm test                   # every workspace's tests (site needs a fresh build first)
+npm run dev -w @esotericon/site            # local preview at http://localhost:4321
+npm run synth -w @esotericon/infra         # cdk synth
+```
 
-`deploy.yml` deploys from `main` only, after CI passes. There is no staging environment. Preview locally with `astro dev`.
+**Single tests:**
+
+- Lambda or infra (Vitest): `npm test -w @esotericon/contact -- -t "rejects methods"`, or pass a file path.
+- Update the CDK snapshot after an intended infrastructure change: `npm test -w @esotericon/infra -- -u`.
+- Site (Playwright): from `site/`, run `npx playwright test -g "/about/"`. First run `npx playwright install chromium` once. The site tests run against `site/dist`, so build before testing.
+- Link check only: `npm run check:links -w @esotericon/site`.
+
+**How the site checks work:**
+
+- The axe test discovers every page in `site/dist`, so new pages get an accessibility check automatically.
+- The link check ignores external URLs.
+- `astro preview` is started with `--ignore-lock`, because Astro 7 refuses to start a second preview server otherwise.
+
+**Pinned versions:**
+
+- TypeScript stays below 6.1, because typescript-eslint and `@astrojs/check` don't support newer releases yet.
+- ESLint 10 needs `eslint-plugin-jsx-a11y-x`, not `eslint-plugin-jsx-a11y`.
+- Dependabot is set up to respect both.
+
+**CI:** `.github/workflows/ci.yml` runs lint, typecheck, build, test and synth on every pull request and on `main`. `deploy.yml` (#2) deploys from `main` only, after CI passes. There is no staging environment.
 
 ## Agent skills
 

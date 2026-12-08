@@ -2,7 +2,7 @@
 
 Status: agreed 2026-12-08. Not yet built.
 
-This rebuilds www.esotericon.net. The new site is a static Astro site served from S3 through CloudFront, replacing the current Wix site. Decisions that were real trade-offs are recorded in [`docs/adr/`](docs/adr/).
+This rebuilds `www.esotericon.net`. The new site is a static Astro site served from S3 through CloudFront, replacing the current Wix site. Decisions that were real trade-offs are recorded in [`docs/adr/`](docs/adr/).
 
 ## 1. Purpose
 
@@ -15,21 +15,22 @@ This rebuilds www.esotericon.net. The new site is a static Astro site served fro
 
 ## 2. Site structure
 
-| Page | URL | When it exists |
-|---|---|---|
-| Home | `/` | Always. Holding mode shows the figure, a "See you in 2028" message, email sign-up and social links. Conference mode shows the year's logo, theme, dates, venue, speakers and a ticket call-to-action. |
-| About | `/about/` | Always |
-| Contact | `/contact/` | Always |
-| Privacy | `/privacy/` | Always, linked in the footer |
-| Speakers | `/speakers/` | Conference mode, once speakers exist |
-| Schedule & travel | `/schedule/` | Conference mode |
-| Tickets | `/tickets/` | Only while `tickets.open` is true |
-| Waiver | `/waiver/` | Conference mode |
-| Past conferences | `/past/`, `/past/{year}/` | Later. The structure supports it, but the section is left out at launch. |
+| Page              | URL                       | When it exists                                                                                                                                                                                        |
+| ----------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home              | `/`                       | Always. Holding mode shows the figure, a "See you in 2028" message, email sign-up and social links. Conference mode shows the year's logo, theme, dates, venue, speakers and a ticket call-to-action. |
+| About             | `/about/`                 | Always                                                                                                                                                                                                |
+| Contact           | `/contact/`               | Always                                                                                                                                                                                                |
+| Privacy           | `/privacy/`               | Always, linked in the footer                                                                                                                                                                          |
+| Speakers          | `/speakers/`              | Conference mode, once speakers exist                                                                                                                                                                  |
+| Schedule & travel | `/schedule/`              | Conference mode                                                                                                                                                                                       |
+| Tickets           | `/tickets/`               | Only while `tickets.open` is true                                                                                                                                                                     |
+| Waiver            | `/waiver/`                | Conference mode                                                                                                                                                                                       |
+| Past conferences  | `/past/`, `/past/{year}/` | Later. The structure supports it, but the section is left out at launch.                                                                                                                              |
 
 **At launch:** Home (holding mode), About, Contact and Privacy.
 
 **Footer:**
+
 - Facebook (facebook.com/esotericon)
 - Twitter/X (twitter.com/MAEsotericon)
 - TikTok (handle to be confirmed)
@@ -37,6 +38,7 @@ This rebuilds www.esotericon.net. The new site is a static Astro site served fro
 - Copyright year, generated at build time
 
 **Redirects** (see §7):
+
 - `/schedule-1` → `/`
 - `/speakers` → `/` until the page exists
 - `/disclaimer` → `/`
@@ -64,6 +66,7 @@ This rebuilds www.esotericon.net. The new site is a static Astro site served fro
   - `turnstileSiteKey`
 
 **How the two switches work:**
+
 - **Switching modes** means editing one value, `currentConference`.
 - **Opening ticket sales** means setting `tickets.open: true` and `paypalUrl` on that year's entry. That builds the Tickets page and shows it in the menu and on Home. Setting it back to `false` removes the page, and the URL redirects home.
 - **When a conference ends**, its entry is left as it is. It later becomes that year's archive page.
@@ -87,14 +90,14 @@ The design direction is the **"Tracing board"** (ADR [0006](docs/adr/0006-dark-o
 
 ### Colour tokens (dark only, no light mode)
 
-| Token | Hex | Use |
-|---|---|---|
-| `--lapis-night` | `#0F1A33` | Page ground |
-| `--lapis` | `#1C2E57` | Raised surfaces |
-| `--gilt` | `#C8A24A` | Figure lines, links, the mark |
-| `--verdigris` | `#5E9484` | Secondary lines, focus outlines |
-| `--bone` | `#E9E1CC` | Text |
-| `--oxblood` | `#7A2630` | The single primary action, such as "Buy ticket". Use sparingly. |
+| Token           | Hex       | Use                                                             |
+| --------------- | --------- | --------------------------------------------------------------- |
+| `--lapis-night` | `#0F1A33` | Page ground                                                     |
+| `--lapis`       | `#1C2E57` | Raised surfaces                                                 |
+| `--gilt`        | `#C8A24A` | Figure lines, links, the mark                                   |
+| `--verdigris`   | `#5E9484` | Secondary lines, focus outlines                                 |
+| `--bone`        | `#E9E1CC` | Text                                                            |
+| `--oxblood`     | `#7A2630` | The single primary action, such as "Buy ticket". Use sparingly. |
 
 All text and colour pairs must meet WCAG 2.2 AA contrast.
 
@@ -103,7 +106,7 @@ All text and colour pairs must meet WCAG 2.2 AA contrast.
 - **Headings: Marcellus.** Flared, inscriptional capitals.
 - **Body: Alegreya.** A calligraphy-influenced old-style serif, with italics and small caps for speaker names and talk titles.
 - **Hosting:** both fonts are self-hosted, with no requests to Google Fonts.
-- **Type scale and measure:** follow *The Elements of Typographic Style*.
+- **Type scale and measure:** follow _The Elements of Typographic Style_.
   - Body line length is at most about 75 characters.
   - Serif body text gets generous line-height.
 
@@ -195,7 +198,7 @@ All text and colour pairs must meet WCAG 2.2 AA contrast.
 
 - **Repo:** public on GitHub (ADR [0009](docs/adr/0009-public-repo-sonarqube-cloud.md)). One npm-workspaces monorepo with a single lockfile.
 
-```
+```text
 /
 ├── .github/
 │   ├── workflows/ci.yml        # PRs and pushes: lint, build, test, Sonar
@@ -216,6 +219,7 @@ All text and colour pairs must meet WCAG 2.2 AA contrast.
 ```
 
 **`ci.yml` runs:**
+
 - ESLint (with the Astro and TypeScript plugins), Prettier check, Stylelint and markdownlint
 - `astro check` and `astro build`
 - internal link check
