@@ -6,7 +6,7 @@ import '../styles/global.css';
 import { site, socialLinks } from '../config';
 import { pageExists } from '../lib/pages';
 import Mark from '../components/Mark.astro';
-import { buildMode } from '../lib/build-mode';
+import { buildMode, buildYear, demoLinks } from '../lib/build-mode';
 import { getCurrentConference } from '../lib/conference';
 import { FIGURE_DESCRIPTION } from '../lib/geometry';
 
@@ -72,6 +72,25 @@ const shareImage = new URL('/og.png', Astro.site);
         <p>
           Demo with sample content. The speakers, talks, schedule, hotels and waiver are invented.
         </p>
+        <nav class="demo-switcher" aria-label="Demo conferences">
+          <ul>
+            {demoLinks.map(({ year, url }) =>
+              year === buildYear ? (
+                <li>
+                  <a href="/" aria-current="page">
+                    Esotericon {year}
+                  </a>
+                </li>
+              ) : (
+                url && (
+                  <li>
+                    <a href={url}>Esotericon {year}</a>
+                  </li>
+                )
+              ),
+            )}
+          </ul>
+        </nav>
       </aside>
     )}
 
@@ -144,6 +163,26 @@ const shareImage = new URL('/og.png', Astro.site);
   .demo-banner p {
     margin: 0;
     hyphens: manual;
+  }
+
+  .demo-switcher ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 var(--space-m);
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .demo-switcher a {
+    display: inline-block;
+    padding-block: 0.25em;
+  }
+
+  .demo-switcher a[aria-current='page'] {
+    color: var(--bone);
+    text-decoration-color: var(--gilt);
   }
 
   .demo-banner {

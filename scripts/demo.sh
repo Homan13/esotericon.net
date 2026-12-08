@@ -11,9 +11,13 @@ cdk() { npm run --silent cdk -w @esotericon/infra -- "$@" -c demo=true; }
 
 case "${1:-}" in
   deploy)
-    npm run --silent build:demo -w @esotericon/site
+    # Deploy the stack first: the demos are built with each other's addresses, for the
+    # switcher in the demo banner.
     cdk deploy EsotericonDemo --require-approval never --outputs-file demo-outputs.json
     outputs=infra/demo-outputs.json
+    ESOTERICON_DEMO_URL_2026=$(jq -r '.EsotericonDemo.Url2026' "$outputs") \
+      ESOTERICON_DEMO_URL_2028=$(jq -r '.EsotericonDemo.Url2028' "$outputs") \
+      npm run --silent build:demo -w @esotericon/site
     for year in 2026 2028; do
       bucket=$(jq -r ".EsotericonDemo.BucketName$year" "$outputs")
       distribution=$(jq -r ".EsotericonDemo.DistributionId$year" "$outputs")

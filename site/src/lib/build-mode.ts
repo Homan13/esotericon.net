@@ -28,3 +28,13 @@ export const contentBase = {
   fixture: './tests/fixtures/content/conferences',
   demo: './demo/content/conferences',
 }[buildMode];
+
+/**
+ * Links between the demo sites, for the switcher in the demo banner. The addresses come
+ * from the demo stack's outputs at deploy time (ESOTERICON_DEMO_URL_<year>); a local
+ * preview without them links to nothing.
+ */
+export const demoLinks: { year: number; url: string | undefined }[] = [2026, 2028].map((year) => ({
+  year,
+  url: process.env[`ESOTERICON_DEMO_URL_${year}`],
+}));
