@@ -1,0 +1,44 @@
+{
+  "name": "esotericon",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "site",
+    "infra",
+    "functions/contact"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "npm run lint:js && npm run lint:css && npm run lint:md && npm run format:check",
+    "lint:js": "eslint .",
+    "lint:css": "stylelint \"site/src/**/*.{css,astro}\" --allow-empty-input",
+    "lint:md": "markdownlint-cli2",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "globals": "^17.15.0",
+    "markdownlint-cli2": "^0.24.2",
+    "postcss-html": "^2.0.1",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "stylelint": "^18.2.0",
+    "stylelint-config-html": "^2.0.0",
+    "stylelint-config-standard": "^41.1.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.75.0"
+  },
+  "allowScripts": {
+    "esbuild": true
+  }
+}

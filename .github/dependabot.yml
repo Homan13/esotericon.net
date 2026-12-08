@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      astro:
+        patterns: ['astro', '@astrojs/*']
+      aws-cdk:
+        patterns: ['aws-cdk', 'aws-cdk-lib', 'constructs']
+      lint:
+        patterns:
+          - 'eslint*'
+          - '@eslint/*'
+          - 'typescript-eslint'
+          - 'prettier*'
+          - 'stylelint*'
+          - 'postcss-html'
+          - 'markdownlint-cli2'
+    ignore:
+      # Held below 6.1 until typescript-eslint and @astrojs/check support newer releases.
+      - dependency-name: typescript
+        versions: ['>=6.1']
+      # Matches the Lambda runtime and .nvmrc; raise all three together.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
