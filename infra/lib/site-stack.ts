@@ -8,6 +8,7 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as subscriptions from 'aws-cdk-lib/aws-sns-subscriptions';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import type { Construct } from 'constructs';
+import { fileURLToPath } from 'node:url';
 
 /** The only GitHub ref allowed to deploy (ADR 0008: production only, from main). */
 const GITHUB_REPO = 'Homan13/esotericon.net';
@@ -47,6 +48,15 @@ export class SiteStack extends Stack {
       removalPolicy: RemovalPolicy.RETAIN,
     });
 
+    // Clean URLs (and, from #10, redirects) at the edge; see edge/viewer-request.cjs.
+    const viewerRequest = new cloudfront.Function(this, 'ViewerRequest', {
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+      comment: 'Clean URLs for www.esotericon.net',
+      code: cloudfront.FunctionCode.fromFile({
+        filePath: fileURLToPath(new URL('../edge/viewer-request.cjs', import.meta.url)),
+      }),
+    });
+
     const distribution = new cloudfront.Distribution(this, 'SiteDistribution', {
       comment: 'www.esotericon.net',
       defaultRootObject: 'index.html',
@@ -57,6 +67,9 @@ export class SiteStack extends Stack {
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
         cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
         compress: true,
+        functionAssociations: [
+          { function: viewerRequest, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
+        ],
       },
       errorResponses: [
         // Without s3:ListBucket, S3 answers a missing key with 403; serve it as 404.
@@ -150,6 +163,7 @@ export class SiteStack extends Stack {
     bucket.grantReadWrite(deployRole);
     bucket.grantDelete(deployRole);
     distribution.grantCreateInvalidation(deployRole);
+    distribution.grant(deployRole, 'cloudfront:GetInvalidation'); // `aws cloudfront wait`
 
     // --- Outputs read by the deploy workflow (via `cdk deploy --outputs-file`) ---
 

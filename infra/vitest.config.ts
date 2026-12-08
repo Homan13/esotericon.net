@@ -6,7 +6,7 @@ export default defineConfig({
       provider: 'v8',
       // lcov is read by SonarQube Cloud (sonar-project.properties).
       reporter: ['text-summary', 'lcov'],
-      include: ['lib/**'],
+      include: ['lib/**', 'edge/**'],
     },
   },
 });

@@ -60,7 +60,22 @@ jobs:
           aws s3 sync site/dist "s3://$bucket" --delete --exclude "_astro/*" \
             --cache-control "public, max-age=0, must-revalidate"
 
-          aws cloudfront create-invalidation --distribution-id "$distribution" --paths "/*" \
-            --query 'Invalidation.Id' --output text
+          invalidation=$(aws cloudfront create-invalidation --distribution-id "$distribution" \
+            --paths "/*" --query 'Invalidation.Id' --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$distribution" --id "$invalidation"
 
           echo "Deployed to $(jq -r '.Esotericon.SiteUrl' infra/cdk-outputs.json)" >> "$GITHUB_STEP_SUMMARY"
+
+      # Every built page must load at its clean URL on the live site.
+      - name: Smoke test the live site
+        run: |
+          site_url=$(jq -r '.Esotericon.SiteUrl' infra/cdk-outputs.json)
+          failed=0
+          for file in $(cd site/dist && find . -name index.html | sort); do
+            path="${file#.}"
+            path="${path%index.html}"
+            status=$(curl -s -o /dev/null -w '%{http_code}' "$site_url$path")
+            echo "$status $path"
+            [ "$status" = 200 ] || failed=1
+          done
+          exit $failed

@@ -70,6 +70,30 @@ describe('GitHub deploy role', () => {
   });
 });
 
+test('the deploy role can create and wait for CloudFront invalidations', () => {
+  const actions = Object.values(template.findResources('AWS::IAM::Policy')).flatMap((policy) =>
+    (policy.Properties.PolicyDocument.Statement as { Action: string | string[] }[]).flatMap(
+      (statement) => statement.Action,
+    ),
+  );
+  expect(actions).toEqual(
+    expect.arrayContaining(['cloudfront:CreateInvalidation', 'cloudfront:GetInvalidation']),
+  );
+});
+
+test('CloudFront runs the clean-URL function on viewer requests', () => {
+  template.hasResourceProperties('AWS::CloudFront::Function', {
+    FunctionConfig: Match.objectLike({ Runtime: 'cloudfront-js-2.0' }),
+  });
+  template.hasResourceProperties('AWS::CloudFront::Distribution', {
+    DistributionConfig: Match.objectLike({
+      DefaultCacheBehavior: Match.objectLike({
+        FunctionAssociations: [Match.objectLike({ EventType: 'viewer-request' })],
+      }),
+    }),
+  });
+});
+
 describe('alerts', () => {
   test('the alert email comes from SSM, never from the template', () => {
     const parameters = template.toJSON().Parameters ?? {};
