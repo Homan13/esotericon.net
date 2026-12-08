@@ -10,6 +10,7 @@ export default tseslint.config(
       '**/node_modules/',
       '**/dist/',
       '**/dist-fixture/',
+      '**/dist-demo-*/',
       '**/.astro/',
       '**/cdk.out/',
       '**/coverage/',

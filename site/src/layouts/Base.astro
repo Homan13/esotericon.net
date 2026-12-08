@@ -6,6 +6,7 @@ import '../styles/global.css';
 import { site, socialLinks } from '../config';
 import { pageExists } from '../lib/pages';
 import Mark from '../components/Mark.astro';
+import { buildMode } from '../lib/build-mode';
 import { getCurrentConference } from '../lib/conference';
 import { FIGURE_DESCRIPTION } from '../lib/geometry';
 
@@ -16,7 +17,10 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description = site.description, noindex = false } = Astro.props;
+const { title, description = site.description, noindex: noindexPage = false } = Astro.props;
+const demo = buildMode === 'demo';
+// Demo builds are for showing colleagues; keep them out of search results.
+const noindex = noindexPage || demo;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const conference = await getCurrentConference();
@@ -62,6 +66,14 @@ const shareImage = new URL('/og.png', Astro.site);
     <a class="skip-link visually-hidden" href="#content">
       Skip to content
     </a>
+
+    {demo && (
+      <aside class="demo-banner" aria-label="Demo notice">
+        <p>
+          Demo with sample content. The speakers, talks, schedule, hotels and waiver are invented.
+        </p>
+      </aside>
+    )}
 
     <header class="site-header">
       <a class="wordmark" href="/" aria-current={current === '/' ? 'page' : undefined}>
@@ -127,6 +139,19 @@ const shareImage = new URL('/og.png', Astro.site);
     padding: 0.5em 1em;
     background: var(--bone);
     color: var(--lapis-night);
+  }
+
+  .demo-banner p {
+    margin: 0;
+    hyphens: manual;
+  }
+
+  .demo-banner {
+    padding: 0.5rem var(--gutter);
+    font-size: var(--step-minus-1);
+    text-align: center;
+    background: var(--lapis);
+    border-block-end: 1px solid var(--gilt);
   }
 
   .site-header {
