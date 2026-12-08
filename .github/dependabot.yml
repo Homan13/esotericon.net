@@ -7,6 +7,8 @@ updates:
     groups:
       astro:
         patterns: ['astro', '@astrojs/*']
+      vitest:
+        patterns: ['vitest', '@vitest/*']
       aws-cdk:
         patterns: ['aws-cdk', 'aws-cdk-lib', 'constructs']
       lint:

@@ -16,6 +16,7 @@ concurrency:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
+    secrets: inherit # SONAR_TOKEN
 
   deploy:
     name: Deploy to production
