@@ -228,7 +228,7 @@ exports[`the synthesised stack matches the snapshot 1`] = `
               "Condition": {
                 "StringEquals": {
                   "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-                  "token.actions.githubusercontent.com:sub": "repo:Homan13/esotericon.net:ref:refs/heads/main",
+                  "token.actions.githubusercontent.com:sub": "repo:Homan13@10422821/esotericon.net@1488726160:ref:refs/heads/main",
                 },
               },
               "Effect": "Allow",

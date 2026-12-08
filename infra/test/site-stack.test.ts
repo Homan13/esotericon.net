@@ -48,8 +48,9 @@ describe('GitHub deploy role', () => {
             Condition: {
               StringEquals: {
                 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
+                // GitHub's immutable subject format: owner@id/repo@id (see GITHUB_OIDC_SUBJECT).
                 'token.actions.githubusercontent.com:sub':
-                  'repo:Homan13/esotericon.net:ref:refs/heads/main',
+                  'repo:Homan13@10422821/esotericon.net@1488726160:ref:refs/heads/main',
               },
             },
           }),

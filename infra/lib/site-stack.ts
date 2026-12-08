@@ -14,6 +14,13 @@ const GITHUB_REPO = 'Homan13/esotericon.net';
 const GITHUB_DEPLOY_REF = 'refs/heads/main';
 
 /**
+ * This repo uses GitHub's immutable OIDC subject, which pins the owner and repo by their
+ * numeric IDs (`owner@id/repo@id`). A renamed, or deleted and recreated, repo therefore
+ * can't inherit the trust. IDs from `gh api repos/Homan13/esotericon.net/actions/oidc/customization/sub`.
+ */
+export const GITHUB_OIDC_SUBJECT = `repo:Homan13@10422821/esotericon.net@1488726160:ref:${GITHUB_DEPLOY_REF}`;
+
+/**
  * SSM parameter holding the organiser's alert email. It's read at deploy time so the
  * address never appears in this public repo or in GitHub Actions logs (ADR 0009).
  */
@@ -126,7 +133,7 @@ export class SiteStack extends Stack {
       assumedBy: new iam.WebIdentityPrincipal(github.oidcProviderArn, {
         StringEquals: {
           'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
-          'token.actions.githubusercontent.com:sub': `repo:${GITHUB_REPO}:ref:${GITHUB_DEPLOY_REF}`,
+          'token.actions.githubusercontent.com:sub': GITHUB_OIDC_SUBJECT,
         },
       }),
     });
