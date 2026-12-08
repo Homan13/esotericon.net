@@ -8,10 +8,20 @@
 const demo = process.env.ESOTERICON_DEMO;
 const fixture = Boolean(process.env.ESOTERICON_FIXTURE);
 
-export const buildMode: 'site' | 'fixture' | 'demo' = fixture ? 'fixture' : demo ? 'demo' : 'site';
+function mode(): 'site' | 'fixture' | 'demo' {
+  if (fixture) return 'fixture';
+  if (demo) return 'demo';
+  return 'site';
+}
+
+export const buildMode = mode();
 
 /** The conference year a fixture or demo build shows; null for the real site. */
-export const buildYear: number | null = fixture ? 2099 : demo ? Number(demo) : null;
+export const buildYear: number | null = {
+  site: null,
+  fixture: 2099,
+  demo: Number(demo),
+}[buildMode];
 
 export const contentBase = {
   site: './src/content/conferences',
