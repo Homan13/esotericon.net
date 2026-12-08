@@ -5,6 +5,8 @@ import '@fontsource-variable/alegreya/wght-italic.css';
 import '../styles/global.css';
 import { site, socialLinks } from '../config';
 import { pageExists } from '../lib/pages';
+import Mark from '../components/Mark.astro';
+import { FIGURE_DESCRIPTION } from '../lib/geometry';
 
 interface Props {
   /** Page title, without the site name. Omit on the home page. */
@@ -22,6 +24,7 @@ const nav = [
 ].filter((item) => pageExists(item.href));
 const current = Astro.url.pathname;
 const year = new Date().getFullYear();
+const shareImage = new URL('/og.png', Astro.site);
 ---
 
 <!doctype html>
@@ -33,6 +36,22 @@ const year = new Date().getFullYear();
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#0f1a33" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Link previews on Facebook, X and TikTok -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={FIGURE_DESCRIPTION} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <a class="skip-link visually-hidden" href="#content">
@@ -41,7 +60,8 @@ const year = new Date().getFullYear();
 
     <header class="site-header">
       <a class="wordmark" href="/" aria-current={current === '/' ? 'page' : undefined}>
-        {site.name}
+        <Mark class="wordmark-mark" />
+        <span class="wordmark-text">{site.name}</span>
       </a>
       {nav.length > 0 && (
         <nav class="site-nav" aria-label="Main">
@@ -107,12 +127,24 @@ const year = new Date().getFullYear();
     padding: var(--space-l) var(--gutter) var(--space-m);
   }
 
+  /* The lockup: the mark sits on the wordmark's cap height, to its left. */
   .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
     font-family: var(--font-display);
     font-size: var(--step-2);
-    letter-spacing: 0.18em;
     text-decoration: none;
     color: var(--gilt);
+  }
+
+  .wordmark :global(.wordmark-mark) {
+    inline-size: 1.35em;
+    block-size: 1.35em;
+  }
+
+  .wordmark-text {
+    letter-spacing: 0.18em;
 
     /* Optical centring: tracking adds space after the last letter. */
     margin-inline-end: -0.18em;

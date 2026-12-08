@@ -1,0 +1,54 @@
+---
+/**
+ * The permanent Esotericon mark: the squared circle reduced to what survives at small
+ * sizes (ADR 0006). It is decorative next to the wordmark text, which carries the name.
+ * Yearly conference logos are separate and live with each conference (#9).
+ */
+import { MARK, squaredCircle } from '../lib/geometry';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const { trianglePath, squarePath } = squaredCircle(MARK.circle);
+---
+
+<svg
+  class:list={['mark', className]}
+  viewBox={MARK.viewBox}
+  aria-hidden="true"
+  focusable="false"
+  style={`--mark-stroke: ${MARK.stroke}`}
+>
+  <circle class="gilt" r={MARK.circle}></circle>
+  <path class="gilt" d={trianglePath}></path>
+  <path class="verdigris" d={squarePath}></path>
+  <circle class="point" r={MARK.centre}></circle>
+</svg>
+
+<style>
+  .mark {
+    display: block;
+    overflow: visible;
+  }
+
+  .mark :is(circle, path) {
+    fill: none;
+    stroke-width: var(--mark-stroke);
+    stroke-linejoin: round;
+  }
+
+  .gilt {
+    stroke: var(--gilt);
+  }
+
+  .verdigris {
+    stroke: var(--verdigris);
+  }
+
+  .mark .point {
+    fill: var(--gilt);
+    stroke: none;
+  }
+</style>
