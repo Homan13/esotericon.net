@@ -5,11 +5,15 @@ import * as s3 from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
 import { fileURLToPath } from 'node:url';
 
-/** The demo conferences in site/demo/content, one CloudFront address each. */
-export const DEMO_YEARS = [2026, 2028] as const;
+/**
+ * The demo is one site: 2028 is the current conference and 2026 sits under Past
+ * conferences. The resource IDs keep "2028" from when each year had its own site, so the
+ * demo keeps the address colleagues already have.
+ */
+const ID = '2028';
 
 /**
- * Throwaway demo sites for showing colleagues conference mode, separate from the real
+ * A throwaway demo site for showing colleagues conference mode, separate from the real
  * site. Only added to the app with `-c demo=true` (see bin/esotericon.ts), so CI never
  * deploys it. `npm run demo:destroy` deletes everything, including the buckets' contents.
  */
@@ -25,8 +29,8 @@ export class DemoStack extends Stack {
       }),
     });
 
-    for (const year of DEMO_YEARS) {
-      const bucket = new s3.Bucket(this, `Bucket${year}`, {
+    {
+      const bucket = new s3.Bucket(this, `Bucket${ID}`, {
         blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
         encryption: s3.BucketEncryption.S3_MANAGED,
         enforceSSL: true,
@@ -35,8 +39,8 @@ export class DemoStack extends Stack {
         autoDeleteObjects: true,
       });
 
-      const distribution = new cloudfront.Distribution(this, `Distribution${year}`, {
-        comment: `Esotericon ${year} demo`,
+      const distribution = new cloudfront.Distribution(this, `Distribution${ID}`, {
+        comment: 'Esotericon demo',
         defaultRootObject: 'index.html',
         priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
         defaultBehavior: {
@@ -55,11 +59,9 @@ export class DemoStack extends Stack {
         })),
       });
 
-      new CfnOutput(this, `BucketName${year}`, { value: bucket.bucketName });
-      new CfnOutput(this, `DistributionId${year}`, { value: distribution.distributionId });
-      new CfnOutput(this, `Url${year}`, {
-        value: `https://${distribution.distributionDomainName}`,
-      });
+      new CfnOutput(this, 'BucketName', { value: bucket.bucketName });
+      new CfnOutput(this, 'DistributionId', { value: distribution.distributionId });
+      new CfnOutput(this, 'Url', { value: `https://${distribution.distributionDomainName}` });
     }
   }
 }

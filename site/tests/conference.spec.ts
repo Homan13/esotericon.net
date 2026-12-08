@@ -21,6 +21,7 @@ test.describe('holding mode (the deployed build)', () => {
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(nav.getByRole('link', { name: 'Speakers' })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Schedule' })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Past conferences' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Event waiver' })).toHaveCount(0);
   });
 });
@@ -57,7 +58,12 @@ test.describe('conference mode (the sample conference)', () => {
   test('the nav adds Speakers and Schedule, and the footer links the waiver', async ({ page }) => {
     await page.goto(url('/'));
     const nav = page.getByRole('navigation', { name: 'Main' });
-    await expect(nav.getByRole('link')).toHaveText(['About', 'Speakers', 'Schedule']);
+    await expect(nav.getByRole('link')).toHaveText([
+      'About',
+      'Speakers',
+      'Schedule',
+      'Past conferences',
+    ]);
     await expect(
       page.getByRole('contentinfo').getByRole('link', { name: 'Event waiver' }),
     ).toHaveAttribute('href', '/waiver/');
@@ -109,6 +115,54 @@ test.describe('conference mode (the sample conference)', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Event waiver');
     await expect(page.getByText('Last updated January 2099')).toBeVisible();
     await expect(page.getByText('This is the sample waiver.')).toBeVisible();
+  });
+});
+
+test.describe('past conferences (the sample 2098, with 2099 current)', () => {
+  test('/past/ lists past years only, never the current one', async ({ page }) => {
+    await page.goto(url('/past/'));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Past conferences');
+    const years = page.getByRole('heading', { level: 2 });
+    await expect(years).toHaveCount(1);
+    await expect(years).toContainText('2098');
+    await expect(years).toContainText('The Archive Remembers');
+    await expect(page.getByText('2099')).toHaveCount(0);
+    await years.getByRole('link').click();
+    await expect(page).toHaveURL(/\/past\/2098\/$/);
+  });
+
+  test('a past year shows its theme, introduction, speakers and programme', async ({ page }) => {
+    await page.goto(url('/past/2098/'));
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toContainText('Esotericon 2098');
+    await expect(heading).toContainText('The Archive Remembers');
+    await expect(page.getByText(/This is the past sample conference.s introduction/)).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'Cyril Past' })).toBeVisible();
+    await expect(
+      page.getByText('Cyril Past spoke at the sample conference in 2098.'),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Programme' })).toBeVisible();
+    await expect(page.locator('.slot .time')).toHaveText(['9:00 am', '2:00 pm']);
+  });
+
+  test('schedule speakers link to their entry on the same page', async ({ page }) => {
+    await page.goto(url('/past/2098/'));
+    const link = page.locator('.slot').getByRole('link', { name: 'Cyril Past' });
+    await expect(link).toHaveAttribute('href', '#cyril-past');
+    await link.click();
+    await expect(page.locator('#cyril-past')).toBeInViewport();
+  });
+
+  test('a past year leaves out hotels, travel and the waiver', async ({ page }) => {
+    await page.goto(url('/past/2098/'));
+    await expect(page.getByText('Archived Inn')).toHaveCount(0);
+    await expect(page.getByText('PASTCODE')).toHaveCount(0);
+    await expect(page.getByText(/past sample waiver/)).toHaveCount(0);
+  });
+
+  test('the current year is not in the archive', () => {
+    expect(pagePaths(CONFERENCE.dist)).not.toContain('/past/2099/');
+    expect(pagePaths(CONFERENCE.dist)).toContain('/past/2098/');
   });
 });
 

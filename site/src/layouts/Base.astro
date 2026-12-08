@@ -7,7 +7,7 @@ import { site, socialLinks } from '../config';
 import { pageExists } from '../lib/pages';
 import Mark from '../components/Mark.astro';
 import { buildMode } from '../lib/build-mode';
-import { getCurrentConference } from '../lib/conference';
+import { getCurrentConference, getPastConferences } from '../lib/conference';
 import { FIGURE_DESCRIPTION } from '../lib/geometry';
 
 interface Props {
@@ -24,10 +24,12 @@ const noindex = noindexPage || demo;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const conference = await getCurrentConference();
+const hasPast = (await getPastConferences()).length > 0;
 const nav = [
   { label: 'About', href: '/about/', show: pageExists('/about/') },
   { label: 'Speakers', href: '/speakers/', show: Boolean(conference?.speakers.length) },
   { label: 'Schedule', href: '/schedule/', show: Boolean(conference) },
+  { label: 'Past conferences', href: '/past/', show: hasPast },
   { label: 'Contact', href: '/contact/', show: pageExists('/contact/') },
 ].filter((item) => item.show);
 const showWaiver = Boolean(conference?.waiver);

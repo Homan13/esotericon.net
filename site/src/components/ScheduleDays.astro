@@ -1,0 +1,90 @@
+---
+/** A conference's programme, one section per day, slots in time order. */
+import { formatDate, formatTime, isoDate, type ConferenceYear } from '../lib/conference';
+
+interface Props {
+  schedule: ConferenceYear['schedule'];
+  /** Where a speaker's name links: their Speakers-page entry, or an anchor on this page. */
+  speakerHref: (slug: string) => string;
+  headingLevel?: 2 | 3;
+}
+
+const { schedule, speakerHref, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+
+{schedule.map((day) => (
+  <section class="day" aria-labelledby={`day-${isoDate(day.date)}`}>
+    <Heading id={`day-${isoDate(day.date)}`}>
+      <time datetime={isoDate(day.date)}>{formatDate(day.date)}</time>
+    </Heading>
+    <ol class="slots">
+      {day.slots.map((slot) => (
+        <li class:list={['slot', slot.kind]}>
+          <span class="time">
+            <time datetime={slot.start}>{formatTime(slot.start)}</time>
+          </span>
+          <span class="details">
+            <span class="title">{slot.title}</span>
+            {slot.speaker && (
+              <a class="speaker" href={speakerHref(slot.speaker.slug)}>
+                {slot.speaker.data.name}
+              </a>
+            )}
+            {slot.room && <span class="room">{slot.room}</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+))}
+
+<style>
+  .day {
+    margin-block-end: var(--space-l);
+  }
+
+  .slots {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Time on the left, like a printed programme; stacks on narrow screens. */
+  .slot {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--space-m);
+    padding-block: var(--space-s);
+    border-block-end: var(--hairline) solid color-mix(in srgb, var(--gilt) 30%, transparent);
+  }
+
+  .time {
+    font-variant-numeric: tabular-nums;
+    color: var(--gilt);
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slot.session .title {
+    font-weight: 600;
+  }
+
+  .slot:is(.break, .meal) .title {
+    font-style: italic;
+  }
+
+  .room {
+    font-size: var(--step-minus-1);
+  }
+
+  @media (width < 26rem) {
+    .slot {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>
