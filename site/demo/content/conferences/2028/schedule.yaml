@@ -1,0 +1,58 @@
+# DEMO schedule. Invented; delete before launch.
+days:
+  - date: 2028-06-17
+    slots:
+      - start: '08:00'
+        title: 'Breakfast and registration'
+        room: 'Foyer'
+        kind: meal
+      - start: '09:00'
+        title: 'Welcome and introduction'
+        room: 'Main Hall'
+        kind: ceremony
+      - start: '09:10'
+        title: 'Contemplative opening'
+        speaker: hannah-lowell
+        room: 'Main Hall'
+        kind: ceremony
+      - start: '09:45'
+        title: 'Veils and unveilings in the ancient mysteries'
+        speaker: marcus-bell
+        room: 'Main Hall'
+        kind: session
+      - start: '10:35'
+        title: 'Coffee break'
+        room: 'Foyer'
+        kind: break
+      - start: '11:00'
+        title: 'The lamp of the hermit: solitude in the contemplative traditions'
+        speaker: ines-carvalho
+        room: 'Main Hall'
+        kind: session
+      - start: '12:00'
+        title: 'Lunch'
+        room: 'Foyer'
+        kind: meal
+      - start: '13:30'
+        title: 'Secrecy and transmission in initiatic orders'
+        speaker: robert-asante
+        room: 'Main Hall'
+        kind: session
+      - start: '14:30'
+        title: 'Light as symbol, from Plotinus to the Kabbalists'
+        speaker: yuki-tanabe
+        room: 'Main Hall'
+        kind: session
+      - start: '15:20'
+        title: 'Coffee break'
+        room: 'Foyer'
+        kind: break
+      - start: '15:45'
+        title: 'What is hidden, and why: the ethics of esoteric teaching'
+        speaker: elias-mercer
+        room: 'Main Hall'
+        kind: session
+      - start: '16:50'
+        title: 'Closing remarks'
+        room: 'Main Hall'
+        kind: ceremony

@@ -44,7 +44,7 @@ jobs:
           aws-region: us-east-1
 
       - name: Deploy infrastructure
-        run: npm run cdk -w @esotericon/infra -- deploy --require-approval never --outputs-file cdk-outputs.json
+        run: npm run cdk -w @esotericon/infra -- deploy Esotericon --require-approval never --outputs-file cdk-outputs.json
 
       - name: Upload site and invalidate CloudFront
         run: |

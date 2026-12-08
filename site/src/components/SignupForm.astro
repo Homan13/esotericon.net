@@ -9,9 +9,14 @@ import { site } from '../config';
 
 interface Props {
   heading?: string;
+  /** What subscribers can expect; shown under the form. */
+  frequency?: string;
 }
 
-const { heading = 'Hear when 2028 is announced' } = Astro.props;
+const {
+  heading = 'Hear when 2028 is announced',
+  frequency = 'One email when the conference is announced, a few more before it.',
+} = Astro.props;
 const action = `https://buttondown.com/api/emails/embed-subscribe/${site.buttondown}`;
 ---
 
@@ -32,8 +37,7 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${site.buttond
     <button type="submit">Join the list</button>
   </div>
   <p id="signup-note" class="note">
-    Buttondown will email you a link to confirm. One email when the conference is announced, a few
-    more before it. <a href="/privacy/">Privacy</a>
+    Buttondown will email you a link to confirm. {frequency} <a href="/privacy/">Privacy</a>
   </p>
 </form>
 

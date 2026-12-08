@@ -4,10 +4,7 @@
  */
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { site } from '../config';
-import { usingFixture } from '../content.config';
-
-/** The sample conference's year, used only by fixture builds. */
-export const FIXTURE_YEAR = 2099;
+import { buildYear } from './build-mode';
 
 export type Speaker = CollectionEntry<'speakers'> & { slug: string };
 
@@ -35,7 +32,7 @@ export function getCurrentConference(): Promise<CurrentConference | null> {
 }
 
 async function load(): Promise<CurrentConference | null> {
-  const year = usingFixture ? FIXTURE_YEAR : site.currentConference;
+  const year = buildYear ?? site.currentConference;
   if (year === null) return null;
 
   const id = String(year);

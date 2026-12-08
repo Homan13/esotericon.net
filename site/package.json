@@ -10,7 +10,10 @@
     "check:links": "linkinator dist --recurse --skip \"^https?://(?!(localhost|127\\\\.0\\\\.0\\\\.1|\\\\[::1\\\\]))\" && linkinator dist-fixture --recurse --skip \"^https?://(?!(localhost|127\\\\.0\\\\.0\\\\.1|\\\\[::1\\\\]))\"",
     "test": "npm run build:fixture && npm run check:links && playwright test",
     "brand": "tsx scripts/brand.ts",
-    "build:fixture": "ESOTERICON_FIXTURE=1 astro build"
+    "build:fixture": "ESOTERICON_FIXTURE=1 astro build",
+    "demo:2026": "ESOTERICON_DEMO=2026 astro dev",
+    "demo:2028": "ESOTERICON_DEMO=2028 astro dev",
+    "build:demo": "ESOTERICON_DEMO=2026 astro build && ESOTERICON_DEMO=2028 astro build"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

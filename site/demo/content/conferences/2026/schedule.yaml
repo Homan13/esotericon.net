@@ -1,0 +1,68 @@
+# DEMO schedule. Invented; delete before launch.
+days:
+  - date: 2026-06-20
+    slots:
+      - start: '07:45'
+        title: 'Breakfast and registration'
+        room: 'Dining Hall'
+        kind: meal
+      - start: '09:00'
+        title: 'Welcome and introduction'
+        room: 'Temple Room'
+        kind: ceremony
+      - start: '09:10'
+        title: 'Contemplative opening'
+        speaker: margaret-ellison
+        room: 'Temple Room'
+        kind: ceremony
+      - start: '09:50'
+        title: 'The Fama Fraternitatis at four hundred'
+        speaker: thomas-okafor
+        room: 'Temple Room'
+        kind: session
+      - start: '10:40'
+        title: 'Coffee break'
+        room: 'Dining Hall'
+        kind: break
+      - start: '11:00'
+        title: 'The Chymical Wedding as a map of inner work'
+        speaker: priya-raman
+        room: 'Temple Room'
+        kind: session
+      - start: '11:55'
+        title: 'Roses, crosses and the language of emblem books'
+        speaker: daniel-reyes
+        room: 'Temple Room'
+        kind: session
+      - start: '12:45'
+        title: 'Lunch'
+        room: 'Dining Hall'
+        kind: meal
+      - start: '14:30'
+        title: 'The vault of Christian Rosenkreutz as initiatory space'
+        speaker: clara-lindqvist
+        room: 'Temple Room'
+        kind: session
+      - start: '15:25'
+        title: 'Rosicrucian currents in eighteenth-century fraternal orders'
+        speaker: samuel-whitlock
+        room: 'Temple Room'
+        kind: session
+      - start: '16:15'
+        title: 'Coffee break'
+        room: 'Dining Hall'
+        kind: break
+      - start: '16:30'
+        title: 'The Invisible College: hope, hoax and the reform of the world'
+        speaker: miriam-castell
+        room: 'Temple Room'
+        kind: session
+      - start: '17:35'
+        title: 'Contemplative close'
+        speaker: jonah-abernathy
+        room: 'Temple Room'
+        kind: ceremony
+      - start: '18:00'
+        title: 'Closing remarks'
+        room: 'Temple Room'
+        kind: ceremony

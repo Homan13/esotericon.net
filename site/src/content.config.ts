@@ -1,14 +1,10 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { conferenceSchema, scheduleSchema, speakerSchema, waiverSchema } from './content/schemas';
+import { contentBase } from './lib/build-mode';
 
-/**
- * The sample conference in tests/fixtures is used only when ESOTERICON_FIXTURE is set
- * (`npm run build:fixture`), which builds into dist-fixture. The deployed site is built
- * from src/content only, so the sample can never be published.
- */
-export const usingFixture = Boolean(process.env.ESOTERICON_FIXTURE);
-const base = usingFixture ? './tests/fixtures/content/conferences' : './src/content/conferences';
+// The content folder depends on the build mode; see lib/build-mode.ts.
+const base = contentBase;
 
 /** "2028/conference.md" → "2028"; "2028/speakers/jane-doe.md" → "2028/jane-doe". */
 const yearId = ({ entry }: { entry: string }) => entry.split('/')[0];

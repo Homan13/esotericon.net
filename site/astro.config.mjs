@@ -1,12 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Fixture builds (the sample conference in tests/fixtures) go to their own folder, so the
-// deployed dist never contains them.
+// Fixture and demo builds go to their own folders, so the deployed dist never contains
+// them. See src/lib/build-mode.ts.
 const fixture = Boolean(process.env.ESOTERICON_FIXTURE);
+const demo = process.env.ESOTERICON_DEMO;
+const outDir = fixture ? './dist-fixture' : demo ? `./dist-demo-${demo}` : './dist';
 
 export default defineConfig({
   site: 'https://www.esotericon.net',
-  outDir: fixture ? './dist-fixture' : './dist',
+  outDir,
   build: { format: 'directory' },
 });

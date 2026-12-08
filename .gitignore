@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-fixture/
+dist-demo-*/
 .astro/
 cdk.out/
 coverage/
@@ -10,3 +11,4 @@ playwright-report/
 .env.*
 .claude/settings.local.json
 cdk-outputs.json
+demo-outputs.json
