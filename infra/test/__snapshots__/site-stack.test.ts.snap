@@ -207,6 +207,29 @@ exports[`the synthesised stack matches the snapshot 1`] = `
                 ],
               },
             },
+            {
+              "Action": "cloudfront:GetInvalidation",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":cloudfront::",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":distribution/",
+                    {
+                      "Ref": "SiteDistribution3FF9535D",
+                    },
+                  ],
+                ],
+              },
+            },
           ],
           "Version": "2012-10-17",
         },
@@ -437,6 +460,17 @@ exports[`the synthesised stack matches the snapshot 1`] = `
           "DefaultCacheBehavior": {
             "CachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6",
             "Compress": true,
+            "FunctionAssociations": [
+              {
+                "EventType": "viewer-request",
+                "FunctionARN": {
+                  "Fn::GetAtt": [
+                    "ViewerRequest2C5B6A1E",
+                    "FunctionARN",
+                  ],
+                },
+              },
+            ],
             "TargetOriginId": "EsotericonSiteDistributionOrigin1B15BF37E",
             "ViewerProtocolPolicy": "redirect-to-https",
           },
@@ -479,6 +513,63 @@ exports[`the synthesised stack matches the snapshot 1`] = `
         },
       },
       "Type": "AWS::CloudFront::OriginAccessControl",
+    },
+    "ViewerRequest2C5B6A1E": {
+      "Properties": {
+        "AutoPublish": true,
+        "FunctionCode": "// CloudFront Function (cloudfront-js-2.0), run on every viewer request (ADR 0005).
+// Plain JavaScript: CloudFront runs this file as-is, with no build step.
+//
+// Clean URLs: Astro builds each page as a directory with an index.html, and the bucket is
+// private (no S3 website hosting), so CloudFront has to map the URL to the file itself.
+//   /about/  → serves /about/index.html
+//   /about   → 301 to /about/ (one canonical URL per page)
+// Paths with a file extension (/og.png, /_astro/x.css) pass through unchanged.
+//
+// #10 adds the esotericon.net → www redirect and the old Wix redirects here.
+
+function querySuffix(querystring) {
+  const parts = [];
+  for (const key of Object.keys(querystring)) {
+    const entry = querystring[key];
+    for (const { value } of entry.multiValue || [entry]) {
+      parts.push(value === '' ? key : \`\${key}=\${value}\`);
+    }
+  }
+  return parts.length ? \`?\${parts.join('&')}\` : '';
+}
+
+function handler(event) {
+  const request = event.request;
+  const uri = request.uri;
+
+  if (uri.endsWith('/')) {
+    request.uri = \`\${uri}index.html\`;
+    return request;
+  }
+
+  const lastSegment = uri.substring(uri.lastIndexOf('/') + 1);
+  if (!lastSegment.includes('.')) {
+    return {
+      statusCode: 301,
+      statusDescription: 'Moved Permanently',
+      headers: { location: { value: \`\${uri}/\${querySuffix(request.querystring)}\` } },
+    };
+  }
+
+  return request;
+}
+
+// For the unit tests in Node. CloudFront has no \`module\`, so this does nothing there.
+if (typeof module !== 'undefined') module.exports = { handler };
+",
+        "FunctionConfig": {
+          "Comment": "Clean URLs for www.esotericon.net",
+          "Runtime": "cloudfront-js-2.0",
+        },
+        "Name": "us-east-1EsotericonViewerRequestD692A0B9",
+      },
+      "Type": "AWS::CloudFront::Function",
     },
   },
   "Rules": {
