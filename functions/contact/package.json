@@ -4,10 +4,11 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --coverage"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.164",
+    "@vitest/coverage-v8": "^5.1.2",
     "typescript": "~6.0",
     "vitest": "^5.1.2"
   }
