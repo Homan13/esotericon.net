@@ -1,0 +1,199 @@
+---
+import '@fontsource/marcellus/400.css';
+import '@fontsource-variable/alegreya/wght.css';
+import '@fontsource-variable/alegreya/wght-italic.css';
+import '../styles/global.css';
+import { site, socialLinks } from '../config';
+import { pageExists } from '../lib/pages';
+
+interface Props {
+  /** Page title, without the site name. Omit on the home page. */
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { title, description = site.description, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const nav = [
+  { label: 'About', href: '/about/' },
+  { label: 'Contact', href: '/contact/' },
+].filter((item) => pageExists(item.href));
+const current = Astro.url.pathname;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#0f1a33" />
+  </head>
+  <body>
+    <a class="skip-link visually-hidden" href="#content">
+      Skip to content
+    </a>
+
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-current={current === '/' ? 'page' : undefined}>
+        {site.name}
+      </a>
+      {nav.length > 0 && (
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            {nav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </header>
+
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <svg class="terminus" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="10.5"></circle>
+        <circle cx="12" cy="12" r="2"></circle>
+      </svg>
+      <ul class="footer-links">
+        {socialLinks().map((link) => (
+          <li>
+            <a href={link.href} rel="me noopener">
+              {link.label}
+            </a>
+          </li>
+        ))}
+        {pageExists('/privacy/') && (
+          <li>
+            <a href="/privacy/">Privacy</a>
+          </li>
+        )}
+      </ul>
+      <p class="copyright">
+        © {year} {site.name}
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    inset-block-start: var(--space-s);
+    inset-inline-start: var(--space-s);
+    z-index: 1;
+    padding: 0.5em 1em;
+    background: var(--bone);
+    color: var(--lapis-night);
+  }
+
+  .site-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-l) var(--gutter) var(--space-m);
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    letter-spacing: 0.18em;
+    text-decoration: none;
+    color: var(--gilt);
+
+    /* Optical centring: tracking adds space after the last letter. */
+    margin-inline-end: -0.18em;
+  }
+
+  .wordmark:hover {
+    color: var(--bone);
+  }
+
+  .site-nav ul,
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s) var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Links are padded to at least 24px tall, for WCAG 2.2 target size. */
+  .footer-links a {
+    display: inline-block;
+    padding-block: 0.25em;
+  }
+
+  .site-nav a {
+    display: inline-block;
+    padding-block: 0.25em;
+    color: var(--bone);
+    text-decoration-color: transparent;
+  }
+
+  .site-nav a:hover,
+  .site-nav a[aria-current='page'] {
+    text-decoration-color: var(--gilt);
+  }
+
+  main {
+    flex: 1;
+    padding: var(--space-l) var(--gutter) var(--space-xl);
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  .site-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-m);
+    padding: 0 var(--gutter) var(--space-l);
+    font-size: var(--step-minus-1);
+  }
+
+  /* A gilt hairline ending in a point within a circle: the end of the page. */
+  .terminus {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    overflow: visible;
+    fill: none;
+    stroke: var(--gilt);
+    stroke-width: 1;
+  }
+
+  .terminus circle:last-child {
+    fill: var(--gilt);
+    stroke: none;
+  }
+
+  .site-footer::before {
+    content: '';
+    inline-size: var(--hairline);
+    block-size: var(--space-l);
+    margin-block-end: calc(var(--space-m) * -1);
+    background: linear-gradient(to bottom, transparent, var(--gilt));
+  }
+
+  .copyright {
+    margin: 0;
+    color: var(--bone);
+  }
+</style>

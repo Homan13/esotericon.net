@@ -18,6 +18,8 @@
     "typescript": "~6.0"
   },
   "dependencies": {
+    "@fontsource-variable/alegreya": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
     "astro": "^7.4.14"
   }
 }
