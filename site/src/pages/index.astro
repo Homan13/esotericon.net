@@ -1,10 +1,47 @@
 ---
+import SquaredCircle from '../components/SquaredCircle.astro';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base>
-  <div class="measure">
-    <h1>Esotericon</h1>
-    <p>The next Esotericon will be held in 2028. Details will be announced here.</p>
+  <div class="holding">
+    <SquaredCircle class="figure" />
+    <div class="message">
+      <h1>Esotericon returns in 2028</h1>
+      <p>
+        A day of talks on the esoteric, contemplative and philosophical traditions, open to seekers
+        of every path. The date, the place and the speakers will be announced here.
+      </p>
+    </div>
   </div>
 </Base>
+
+<style>
+  .holding {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-l);
+  }
+
+  .holding :global(.figure) {
+    inline-size: min(100%, 30rem);
+  }
+
+  /* A short display statement on the figure's axis, so it is centred. */
+  .message {
+    max-inline-size: 34rem;
+    text-align: center;
+  }
+
+  .message h1 {
+    font-size: var(--step-4);
+    margin-block-end: var(--space-m);
+  }
+
+  .message p {
+    font-size: var(--step-1);
+    margin: 0;
+    hyphens: manual;
+  }
+</style>

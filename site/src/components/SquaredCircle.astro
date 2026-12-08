@@ -1,0 +1,212 @@
+---
+/**
+ * The "squared circle": a square within a circle within a triangle, enclosed by a ring
+ * bearing the seven classical planets (SPEC.md §4, ADR 0006). The figure is shared by
+ * alchemical, Hermetic, Masonic and Kabbalistic imagery, so it favours no one tradition.
+ *
+ * It draws itself in once on load (about 2.5s) with CSS only, so it works without
+ * JavaScript. With prefers-reduced-motion it is simply shown complete.
+ */
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+// Geometry, in a 500 × 500 box centred on the origin.
+const OUTER = 240; // outer edge of the planetary band
+const INNER = 196; // inner edge of the band; the triangle is inscribed in this circle
+const BAND = (OUTER + INNER) / 2;
+const INCIRCLE = INNER / 2; // an equilateral triangle's incircle has half its circumradius
+const HALF_SQUARE = INCIRCLE / Math.SQRT2; // square inscribed in the incircle
+
+const point = (radius: number, degrees: number) => {
+  const radians = (degrees * Math.PI) / 180;
+  return [radius * Math.cos(radians), radius * Math.sin(radians)].map((n) => +n.toFixed(2));
+};
+
+const triangle = [-90, 30, 150].map((angle) => point(INNER, angle));
+const trianglePath = `M${triangle.map(([x, y]) => `${x} ${y}`).join(' L')} Z`;
+const s = +HALF_SQUARE.toFixed(2);
+const squarePath = `M${-s} ${-s} L${s} ${-s} L${s} ${s} L${-s} ${s} Z`;
+
+/*
+ * The seven classical planets in the Chaldean order (slowest to fastest), clockwise
+ * from the top. Each sign is drawn on a 24-unit grid centred on the origin.
+ */
+const planets = [
+  {
+    name: 'Saturn',
+    paths: ['M-4 -11 L-4 4', 'M-8 -7 L0 -7', 'M-4 -1 C-1 -5 6 -4 5 1 C4 5 1 7 4 10'],
+  },
+  {
+    name: 'Jupiter',
+    paths: ['M-8 -7 C-8 -12 1 -12 1 -6 C1 -2 -4 2 -8 4 L9 4', 'M4 -10 L4 11'],
+  },
+  {
+    name: 'Mars',
+    paths: ['M-2 -4 A6 6 0 1 0 -2 8 A6 6 0 1 0 -2 -4 Z', 'M2.24 -2.24 L9 -9', 'M3 -9 L9 -9 L9 -3'],
+  },
+  { name: 'Sun', paths: ['M0 -7 A7 7 0 1 0 0 7 A7 7 0 1 0 0 -7 Z'], dot: true },
+  {
+    name: 'Venus',
+    paths: ['M0 -9 A6 6 0 1 0 0 3 A6 6 0 1 0 0 -9 Z', 'M0 3 L0 11', 'M-4 7 L4 7'],
+  },
+  {
+    name: 'Mercury',
+    paths: [
+      'M-5 -11 A5 5 0 0 0 5 -11',
+      'M0 -6 A5 5 0 1 0 0 4 A5 5 0 1 0 0 -6 Z',
+      'M0 4 L0 11',
+      'M-4 8 L4 8',
+    ],
+  },
+  { name: 'Moon', paths: ['M2 -7.7 A8 8 0 1 0 2 7.7 A9 9 0 0 1 2 -7.7 Z'] },
+].map((planet, index) => {
+  const [x, y] = point(BAND, -90 + (index * 360) / 7);
+  return { ...planet, x, y, index };
+});
+---
+
+<svg
+  class:list={['squared-circle', className]}
+  viewBox="-250 -250 500 500"
+  role="img"
+  aria-labelledby="squared-circle-title"
+>
+  <title id="squared-circle-title">
+    A square within a circle within a triangle, enclosed by a ring bearing the signs of the seven
+    classical planets.
+  </title>
+
+  <g class="gilt">
+    <circle class="draw ring-outer" r={OUTER} pathLength="1" transform="rotate(-90)"></circle>
+    <circle class="draw ring-inner" r={INNER} pathLength="1" transform="rotate(-90)"></circle>
+    <path class="draw triangle" d={trianglePath} pathLength="1"></path>
+  </g>
+
+  <g class="verdigris">
+    <circle class="draw incircle" r={INCIRCLE} pathLength="1" transform="rotate(-90)"></circle>
+    <path class="draw square" d={squarePath} pathLength="1"></path>
+  </g>
+
+  <g class="gilt planets">
+    {planets.map((planet) => (
+      <g
+        class="planet"
+        transform={`translate(${planet.x} ${planet.y}) scale(1.15)`}
+        style={`--i: ${planet.index}`}
+      >
+        {planet.paths.map((d) => (
+          <path d={d} />
+        ))}
+        {planet.dot && <circle class="dot" r="1.4" />}
+      </g>
+    ))}
+  </g>
+
+  <circle class="centre" r="3"></circle>
+</svg>
+
+<style>
+  .squared-circle {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .squared-circle :is(circle, path) {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .gilt :is(circle, path) {
+    stroke: var(--gilt);
+  }
+
+  .verdigris :is(circle, path) {
+    stroke: var(--verdigris);
+  }
+
+  .planet path {
+    stroke-width: 1.3;
+  }
+
+  .squared-circle .dot,
+  .squared-circle .centre {
+    fill: var(--gilt);
+    stroke: none;
+  }
+
+  /* One orchestrated draw-on, only for people who haven't asked for reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .draw {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+
+      /* Hidden until its turn: a round line cap on an empty dash would show as a dot. */
+      opacity: 0;
+      animation: draw var(--duration) cubic-bezier(0.65, 0, 0.35, 1) var(--delay) forwards;
+    }
+
+    .ring-outer {
+      --delay: 0s;
+      --duration: 0.9s;
+    }
+
+    .ring-inner {
+      --delay: 0.2s;
+      --duration: 0.8s;
+    }
+
+    .triangle {
+      --delay: 0.7s;
+      --duration: 0.8s;
+    }
+
+    .incircle {
+      --delay: 1.2s;
+      --duration: 0.6s;
+    }
+
+    .square {
+      --delay: 1.5s;
+      --duration: 0.6s;
+    }
+
+    .planet,
+    .centre {
+      opacity: 0;
+      animation: appear 0.3s ease-out forwards;
+    }
+
+    .planet {
+      animation-delay: calc(1.6s + var(--i) * 0.1s);
+    }
+
+    .centre {
+      animation-delay: 2.2s;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes appear {
+    to {
+      opacity: 1;
+    }
+  }
+</style>
