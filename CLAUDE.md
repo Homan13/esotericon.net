@@ -58,6 +58,7 @@ npm run build              # build the site into site/dist
 npm test                   # every workspace's tests (site needs a fresh build first)
 npm run dev -w @esotericon/site            # local preview at http://localhost:4321
 npm run synth -w @esotericon/infra         # cdk synth
+npm run brand -w @esotericon/site          # re-render favicons + share image into site/public (commit the output)
 ```
 
 **Single tests:**

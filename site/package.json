@@ -8,13 +8,15 @@
     "preview": "astro preview",
     "typecheck": "astro check",
     "check:links": "linkinator dist --recurse --skip \"^https?://(?!(localhost|127\\\\.0\\\\.0\\\\.1|\\\\[::1\\\\]))\"",
-    "test": "npm run check:links && playwright test"
+    "test": "npm run check:links && playwright test",
+    "brand": "tsx scripts/brand.ts"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "linkinator": "^8.1.0",
+    "tsx": "^4.23.15",
     "typescript": "~6.0"
   },
   "dependencies": {
