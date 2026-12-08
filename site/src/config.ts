@@ -9,6 +9,8 @@ export const site = {
   name: 'Esotericon',
   description:
     'Esotericon is a conference on esoteric, contemplative and philosophical traditions.',
+  /** Buttondown newsletter username, for the sign-up form (ADR 0004). */
+  buttondown: 'esotericon',
   /** Shown in the footer only when set. TikTok is null until the handle is confirmed. */
   social: {
     facebook: 'https://www.facebook.com/esotericon',

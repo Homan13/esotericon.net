@@ -1,0 +1,105 @@
+---
+/**
+ * Mailing-list sign-up (ADR 0004). A plain HTML form posted straight to Buttondown, so it
+ * works without JavaScript. Buttondown's own page then takes over: it may show a spam
+ * check, and it sends the confirmation email (double opt-in). Don't submit this with
+ * fetch: Buttondown's docs say those follow-up steps need a normal form submission.
+ */
+import { site } from '../config';
+
+const action = `https://buttondown.com/api/emails/embed-subscribe/${site.buttondown}`;
+---
+
+<form class="signup" method="post" action={action} aria-labelledby="signup-heading">
+  <h2 id="signup-heading">Hear when 2028 is announced</h2>
+  <div class="row">
+    <label for="signup-email">Email address</label>
+    <input
+      id="signup-email"
+      name="email"
+      type="email"
+      required
+      autocomplete="email"
+      inputmode="email"
+      spellcheck="false"
+      aria-describedby="signup-note"
+    />
+    <button type="submit">Join the list</button>
+  </div>
+  <p id="signup-note" class="note">
+    Buttondown will email you a link to confirm. One email when the conference is announced, a few
+    more before it. <a href="/privacy/">Privacy</a>
+  </p>
+</form>
+
+<style>
+  .signup {
+    inline-size: 100%;
+    max-inline-size: 30rem;
+    margin-inline: auto;
+    text-align: start;
+  }
+
+  h2 {
+    font-size: var(--step-2);
+    margin-block-end: var(--space-s);
+    text-align: center;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'label label'
+      'input button';
+    gap: 0.4rem var(--space-s);
+  }
+
+  label {
+    grid-area: label;
+    font-size: var(--step-minus-1);
+  }
+
+  input {
+    grid-area: input;
+    min-inline-size: 0;
+    block-size: 2.75rem;
+    padding-inline: 0.75rem;
+    font: inherit;
+    color: var(--bone);
+    background: var(--lapis);
+    border: 1px solid var(--verdigris);
+    border-radius: 2px;
+  }
+
+  /* The one primary action. Oxblood alone is too close to the page ground (1.8:1), so a
+     gilt edge marks the button's shape. */
+  button {
+    grid-area: button;
+    block-size: 2.75rem;
+    padding-inline: 1.25rem;
+    font: inherit;
+    color: var(--bone);
+    background: var(--oxblood);
+    border: 1px solid var(--gilt);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: color-mix(in srgb, var(--oxblood) 80%, var(--gilt));
+  }
+
+  .note {
+    margin: var(--space-s) 0 0;
+    font-size: var(--step-minus-1);
+    hyphens: manual;
+  }
+
+  @media (width < 26rem) {
+    .row {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'label' 'input' 'button';
+    }
+  }
+</style>
