@@ -1,0 +1,3 @@
+# The site is organised by conference year, with a single mode switch
+
+Each conference is one entry in the `conferences` content collection. Speakers and schedule slots are linked to it. One setting, `currentConference`, chooses holding mode (`null`) or conference mode (a year). Ticket sales are a per-year `tickets.open` flag with a PayPal link. When the flag is off, the Tickets page isn't built and its URL redirects home. The Wix site was rewritten in place each year and kept no history. Keying everything by year means ending a conference changes nothing, and past years can later become archive pages without restructuring the site.

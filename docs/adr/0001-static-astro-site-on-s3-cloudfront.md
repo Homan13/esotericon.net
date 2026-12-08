@@ -1,0 +1,3 @@
+# Static Astro site on S3 + CloudFront, replacing Wix
+
+We are leaving Wix. The new site is built with Astro, which outputs plain static HTML from Markdown content collections. It is served from a private S3 bucket through CloudFront, with DNS in Route 53. The site is small, low-traffic and maintained by one technical person. A static site on AWS costs pennies, is fully under our control, and removes the Wix subscription. Astro was chosen over Eleventy, Hugo and hand-written HTML because adding a speaker or a conference year then means adding one content file, it ships no JavaScript unless a page needs it, and it shares one language (TypeScript) with the infrastructure and Lambda code.
