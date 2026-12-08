@@ -11,11 +11,12 @@ function walk(dir: string): string[] {
   });
 }
 
-/** Every page in the built site, as a URL path (e.g. `/`, `/about/`). */
+/** Every page in the built site, as a URL path (e.g. `/`, `/about/`, `/404.html`). */
 export function builtPages(): string[] {
   return walk(dist)
     .filter((file) => file.endsWith('index.html'))
     .map((file) => '/' + relative(dist, file).split(sep).slice(0, -1).join('/'))
     .map((path) => (path === '/' ? path : `${path}/`))
+    .concat(walk(dist).some((file) => file === join(dist, '404.html')) ? ['/404.html'] : [])
     .sort();
 }
