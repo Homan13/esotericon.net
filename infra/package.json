@@ -6,7 +6,8 @@
     "typecheck": "tsc --noEmit",
     "synth": "cdk synth --quiet",
     "test": "vitest run --coverage",
-    "cdk": "cdk"
+    "cdk": "cdk",
+    "test:edge": "bash scripts/test-edge-function.sh"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
