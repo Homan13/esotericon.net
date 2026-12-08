@@ -1,0 +1,88 @@
+---
+/** /past/ — every conference year except the current one; built once there is one. */
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import { formatDateRange, getPastConferences, isoDate } from '../../lib/conference';
+
+export const getStaticPaths = (async () =>
+  (await getPastConferences()).length > 0
+    ? [{ params: { index: undefined } }]
+    : []) satisfies GetStaticPaths;
+
+const past = await getPastConferences();
+---
+
+<Base title="Past conferences" description="Every Esotericon so far: themes, speakers and talks.">
+  <div class="measure">
+    <h1>Past conferences</h1>
+    <p class="lead">Every Esotericon so far, with its speakers, talks and programme.</p>
+
+    <ul class="years">
+      {past.map(({ conference }) => {
+        const { year, theme, dates, venue } = conference.data;
+        return (
+          <li>
+            <h2>
+              <a href={`/past/${year}/`}>
+                <span class="year">{year}</span>
+                <span class="theme">{theme}</span>
+              </a>
+            </h2>
+            <p>
+              <time datetime={isoDate(dates.start)}>{formatDateRange(dates.start, dates.end)}</time>
+              <br />
+              {venue.name}, {venue.address}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .lead {
+    font-size: var(--step-1);
+  }
+
+  .years {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .years li {
+    padding-block: var(--space-m);
+    border-block-start: var(--hairline) solid color-mix(in srgb, var(--gilt) 40%, transparent);
+  }
+
+  h2 {
+    margin-block-end: var(--space-s);
+  }
+
+  h2 a {
+    display: flex;
+    flex-direction: column;
+    text-decoration-color: transparent;
+  }
+
+  .year {
+    font-size: var(--step-1);
+    letter-spacing: 0.12em;
+  }
+
+  .theme {
+    color: var(--bone);
+  }
+
+  h2 a:hover .theme {
+    text-decoration: underline;
+    text-decoration-thickness: var(--hairline);
+    text-underline-offset: 0.2em;
+  }
+
+  .years p {
+    margin: 0;
+    font-style: italic;
+  }
+</style>

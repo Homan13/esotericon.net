@@ -1,0 +1,116 @@
+---
+/**
+ * /past/<year>/ — a finished conference as a record: theme, introduction, speakers and the
+ * programme. Hotels, travel, the waiver and tickets are left out; they were for the day.
+ */
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import ScheduleDays from '../../components/ScheduleDays.astro';
+import SpeakerEntry from '../../components/SpeakerEntry.astro';
+import Base from '../../layouts/Base.astro';
+import {
+  formatDateRange,
+  getPastConferences,
+  isoDate,
+  type ConferenceYear,
+} from '../../lib/conference';
+
+export const getStaticPaths = (async () =>
+  (await getPastConferences()).map((past) => ({
+    params: { year: String(past.conference.data.year) },
+    props: { past },
+  }))) satisfies GetStaticPaths;
+
+const { conference, speakers, schedule } = (Astro.props as { past: ConferenceYear }).past;
+const { year, theme, dates, venue, logo, logoAlt } = conference.data;
+const { Content: Introduction } = await render(conference);
+---
+
+<Base
+  title={`Esotericon ${year}: ${theme}`}
+  description={`Esotericon ${year}, ${theme}: the speakers, talks and programme.`}
+>
+  <article class="measure">
+    <p class="back">
+      <a href="/past/">Past conferences</a>
+    </p>
+
+    <header class="masthead">
+      {logo && (
+        <Image
+          class="logo"
+          src={logo}
+          alt={logoAlt ?? `Esotericon ${year} logo`}
+          widths={[240, 480]}
+          sizes="15rem"
+        />
+      )}
+      <h1>
+        <span class="edition">Esotericon {year}</span>
+        <span class="theme">{theme}</span>
+      </h1>
+      <p class="when-where">
+        <time datetime={isoDate(dates.start)}>{formatDateRange(dates.start, dates.end)}</time>
+        <br />
+        {venue.name}, {venue.address}
+      </p>
+    </header>
+
+    <Introduction />
+
+    {speakers.length > 0 && (
+      <section aria-labelledby="speakers-heading">
+        <h2 id="speakers-heading">Speakers and talks</h2>
+        {speakers.map((speaker) => (
+          <SpeakerEntry speaker={speaker} headingLevel={3} />
+        ))}
+      </section>
+    )}
+
+    {schedule.length > 0 && (
+      <section aria-labelledby="schedule-heading">
+        <h2 id="schedule-heading">Programme</h2>
+        <ScheduleDays schedule={schedule} speakerHref={(slug) => `#${slug}`} headingLevel={3} />
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .back {
+    inline-size: fit-content;
+    font-size: var(--step-minus-1);
+  }
+
+  .masthead {
+    margin-block-end: var(--space-l);
+  }
+
+  .masthead :global(.logo) {
+    display: block;
+    inline-size: min(100%, 15rem);
+    block-size: auto;
+    margin-block-end: var(--space-m);
+  }
+
+  h1 {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .edition {
+    font-size: var(--step-2);
+    letter-spacing: 0.12em;
+    color: var(--gilt);
+  }
+
+  .when-where {
+    font-style: italic;
+  }
+
+  section {
+    margin-block-start: var(--space-xl);
+  }
+</style>

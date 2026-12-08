@@ -25,7 +25,7 @@ This rebuilds `www.esotericon.net`. The new site is a static Astro site served f
 | Schedule & travel | `/schedule/`              | Conference mode                                                                                                                                                                                       |
 | Tickets           | `/tickets/`               | Only while `tickets.open` is true                                                                                                                                                                     |
 | Waiver            | `/waiver/`                | Conference mode                                                                                                                                                                                       |
-| Past conferences  | `/past/`, `/past/{year}/` | Later. The structure supports it, but the section is left out at launch.                                                                                                                              |
+| Past conferences  | `/past/`, `/past/{year}/` | Whenever a conference year other than the current one exists (#28). A year's page keeps its theme, introduction, speakers and programme; hotels, travel, the waiver and tickets are left out.         |
 
 **At launch:** Home (holding mode), About, Contact and Privacy.
 
@@ -264,4 +264,4 @@ The domain is registered at Wix (paid until 2029-08-03) with Wix DNS. There are 
 - [ ] **2028 details** (dates, venue, theme, logo, speakers). Adding them switches the site to conference mode.
 - [ ] **About page copy:** Claude drafts, Kevin edits.
 - [ ] **CloudFront flat-rate free plan:** check whether it supports the Lambda origin and CDK, then decide whether to move to it.
-- [ ] **Past-conferences section:** decide when and whether to back-fill 2019–2026.
+- [ ] **Past conferences:** the archive is built (#28). Decide whether to back-fill 2019–2026 with real content.

@@ -1,0 +1,10 @@
+# SAMPLE past schedule for tests only, deliberately out of order.
+days:
+  - date: 2098-06-20
+    slots:
+      - start: '14:00'
+        title: Remembering the Samples
+        speaker: cyril-past
+      - start: '09:00'
+        title: Welcome
+        kind: ceremony

@@ -17,31 +17,60 @@ export interface Slot {
   speaker?: Speaker;
 }
 
-export interface CurrentConference {
+/** One conference year with its speakers, schedule and waiver. */
+export interface ConferenceYear {
   conference: CollectionEntry<'conferences'>;
   speakers: Speaker[];
   schedule: { date: Date; slots: Slot[] }[];
   waiver?: CollectionEntry<'waivers'>;
 }
 
-let cached: Promise<CurrentConference | null> | undefined;
+/** The conference the site is announcing. */
+export type CurrentConference = ConferenceYear;
+
+/** The year the site is announcing, or null in holding mode. */
+const currentYear = (): number | null => buildYear ?? site.currentConference;
+
+let current: Promise<CurrentConference | null> | undefined;
+let past: Promise<ConferenceYear[]> | undefined;
 
 export function getCurrentConference(): Promise<CurrentConference | null> {
-  cached ??= load();
-  return cached;
+  current ??= loadCurrent();
+  return current;
 }
 
-async function load(): Promise<CurrentConference | null> {
-  const year = buildYear ?? site.currentConference;
-  if (year === null) return null;
+/**
+ * Every conference year other than the current one, newest first (ADR 0007). In holding
+ * mode that is every year in the content folder.
+ */
+export function getPastConferences(): Promise<ConferenceYear[]> {
+  past ??= loadPast();
+  return past;
+}
 
-  const id = String(year);
-  const conference = await getEntry('conferences', id);
+async function loadCurrent(): Promise<CurrentConference | null> {
+  const year = currentYear();
+  if (year === null) return null;
+  const conference = await getEntry('conferences', String(year));
   if (!conference) {
     throw new Error(
       `site.currentConference is ${year}, but src/content/conferences/${year}/conference.md doesn't exist.`,
     );
   }
+  return loadYear(conference);
+}
+
+async function loadPast(): Promise<ConferenceYear[]> {
+  const year = currentYear();
+  const conferences = (
+    await getCollection('conferences', (entry) => entry.data.year !== year)
+  ).sort((a, b) => b.data.year - a.data.year);
+  return Promise.all(conferences.map(loadYear));
+}
+
+async function loadYear(conference: CollectionEntry<'conferences'>): Promise<ConferenceYear> {
+  const id = conference.id;
+  const year = conference.data.year;
 
   const speakers: Speaker[] = (await getCollection('speakers', (s) => s.id.startsWith(`${id}/`)))
     .map((speaker) => ({ ...speaker, slug: speaker.id.slice(id.length + 1) }))
