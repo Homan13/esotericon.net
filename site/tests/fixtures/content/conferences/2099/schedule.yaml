@@ -1,0 +1,17 @@
+# SAMPLE schedule for tests only. Slots are deliberately out of order to test sorting.
+days:
+  - date: 2099-06-20
+    slots:
+      - start: '11:00'
+        title: Presentation
+        speaker: ada-example
+        room: Temple Room
+      - start: '09:00'
+        title: Welcome and introduction
+        kind: ceremony
+      - start: '10:40'
+        title: Coffee break
+        kind: break
+      - start: '16:30'
+        title: Keynote
+        speaker: basil-test

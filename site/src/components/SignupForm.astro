@@ -7,11 +7,16 @@
  */
 import { site } from '../config';
 
+interface Props {
+  heading?: string;
+}
+
+const { heading = 'Hear when 2028 is announced' } = Astro.props;
 const action = `https://buttondown.com/api/emails/embed-subscribe/${site.buttondown}`;
 ---
 
 <form class="signup" method="post" action={action} aria-labelledby="signup-heading">
-  <h2 id="signup-heading">Hear when 2028 is announced</h2>
+  <h2 id="signup-heading">{heading}</h2>
   <div class="row">
     <label for="signup-email">Email address</label>
     <input

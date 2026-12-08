@@ -1,0 +1,25 @@
+---
+/** /waiver/ — the current conference's liability waiver; built only in conference mode. */
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Prose from '../../layouts/Prose.astro';
+import { getCurrentConference } from '../../lib/conference';
+
+export const getStaticPaths = (async () =>
+  (await getCurrentConference())?.waiver
+    ? [{ params: { index: undefined } }]
+    : []) satisfies GetStaticPaths;
+
+const { conference, waiver } = (await getCurrentConference())!;
+const { Content } = await render(waiver!);
+---
+
+<Prose
+  frontmatter={{
+    title: waiver!.data.title,
+    description: `The event waiver for Esotericon ${conference.data.year}.`,
+    updated: waiver!.data.updated && `Last updated ${waiver!.data.updated}`,
+  }}
+>
+  <Content />
+</Prose>

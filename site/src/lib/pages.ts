@@ -4,14 +4,18 @@
  */
 const pageFiles = Object.keys(import.meta.glob('/src/pages/**/*.{astro,md,mdx}'));
 
+// Dynamic routes ([...index].astro) are conference-mode pages; those links are decided by
+// the current conference instead (see Base.astro).
 const routes = new Set(
-  pageFiles.map((file) => {
-    const path = file
-      .replace(/^\/src\/pages/, '')
-      .replace(/\.(astro|md|mdx)$/, '')
-      .replace(/\/index$/, '');
-    return path === '' ? '/' : `${path}/`;
-  }),
+  pageFiles
+    .filter((file) => !file.includes('['))
+    .map((file) => {
+      const path = file
+        .replace(/^\/src\/pages/, '')
+        .replace(/\.(astro|md|mdx)$/, '')
+        .replace(/\/index$/, '');
+      return path === '' ? '/' : `${path}/`;
+    }),
 );
 
 export function pageExists(path: string): boolean {
