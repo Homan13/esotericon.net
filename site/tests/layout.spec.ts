@@ -67,6 +67,17 @@ for (const path of pages) {
   });
 }
 
+test('fallback fonts are scaled to the web fonts while they load', async ({ page }) => {
+  await page.goto('/');
+  const adjust = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontSizeAdjust);
+  expect(await adjust('body')).toBe('0.46');
+  expect(await adjust('h1')).toBe('0.5');
+});
+
 test('the footer shows the current year', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('footer')).toContainText(`© ${new Date().getFullYear()} Esotericon`);
