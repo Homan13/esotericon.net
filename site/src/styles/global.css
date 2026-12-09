@@ -19,6 +19,12 @@
   /* Type: Bringhurst's classic scale (14, 18, 21, 24, 36, 48, 72px at a 16px root) */
   --font-display: 'Marcellus', 'Trajan Pro', 'Optima', serif;
   --font-body: 'Alegreya Variable', 'Iowan Old Style', 'Palatino Linotype', serif;
+
+  /* x-height ÷ font size, measured from the self-hosted fonts. font-size-adjust scales a
+     fallback font to match while the web font loads, so text doesn't jump when it swaps
+     in. A number, not from-font, which would read the fallback's own metrics at that point. */
+  --font-display-x-height: 0.5;
+  --font-body-x-height: 0.46;
   --step-minus-1: 0.875rem;
   --step-0: 1.125rem;
   --step-1: 1.3125rem;
@@ -56,6 +62,7 @@ body {
   background: var(--lapis-night);
   color: var(--bone);
   font-family: var(--font-body);
+  font-size-adjust: var(--font-body-x-height);
   font-size: var(--step-0);
   line-height: 1.6;
   font-kerning: normal;
@@ -68,6 +75,7 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
+  font-size-adjust: var(--font-display-x-height);
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: 0.01em;
@@ -135,13 +143,9 @@ a:hover {
   white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+/*
+ * Reduced motion is handled per animation, not with a global override (which can make
+ * some animations more jarring and disables harmless transitions). Animations are
+ * written inside @media (prefers-reduced-motion: no-preference), so the static state is
+ * the default; see SquaredCircle.astro.
+ */
