@@ -50,6 +50,6 @@ jobs:
 
       # Fails the job if the quality gate fails (sonar.qualitygate.wait), so it blocks merging.
       - name: SonarQube Cloud analysis
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
